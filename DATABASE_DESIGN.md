@@ -1,8 +1,11 @@
 # Database design
 
 OnboardHQ stores everything in one PostgreSQL database managed by Supabase. The
-schema lives in a single, reviewed migration:
-[`supabase/migrations/20261217000000_initial_schema.sql`](supabase/migrations/20261217000000_initial_schema.sql).
+schema lives in reviewed migrations:
+[`20261217000000_initial_schema.sql`](supabase/migrations/20261217000000_initial_schema.sql)
+(everything below) and
+[`20261217000100_revoke_trigger_function_execute.sql`](supabase/migrations/20261217000100_revoke_trigger_function_execute.sql)
+(removes API `EXECUTE` on trigger functions, per the Supabase security advisor).
 
 The guiding rule: **business rules that protect data integrity live in the
 database**, so they hold no matter which code path (UI, script, SQL console)
@@ -95,6 +98,8 @@ and counts open blockers, so the client list is one query.
 `stage_completed`, `task_completed`, `blocker_resolved`, …) with the acting user
 from `auth.uid()`. They run as `SECURITY DEFINER` through `log_activity`, which
 is revoked from API roles — users can read the log but never forge or edit it.
+The trigger functions themselves are also revoked from `anon`/`authenticated`
+(Postgres checks `EXECUTE` only when a trigger is created, not when it fires).
 
 ### 5. Metrics — `get_dashboard_metrics()` and `get_onboarding_trend(months)`
 

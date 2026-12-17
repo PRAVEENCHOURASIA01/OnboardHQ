@@ -167,7 +167,7 @@ keys are used; legacy `anon`/`service_role` keys also work in the same slots.
 ## 8. Supabase configuration
 
 - **Auth:** email + password. Public sign-up is disabled
-  (`supabase/config.jsonc` locally; _Authentication → Providers → Email →
+  (`supabase/config.jsonc` locally; _Authentication → Sign In / Providers →
   Allow new users to sign up = off_ in the cloud). Team accounts are created by
   an administrator (Dashboard → Authentication → Add user) or by the seed script.
 - **URL configuration (cloud):** set _Site URL_ to the production URL and add
@@ -198,6 +198,14 @@ The seed creates 3 fictional managers, 18 fictional brands across all statuses,
 resolved), notes, and a back-dated activity history. It refuses to run against
 a non-local project unless you pass `--allow-remote`
 (`npm run db:seed -- --allow-remote`), because it deletes existing clients.
+
+To seed the hosted project, keep its values in a gitignored `.env.cloud.local`
+(same keys as `.env.example`, with the cloud secret key) and export them for
+one run, so `.env.local` keeps pointing at your local stack:
+
+```bash
+(set -a; source .env.cloud.local; set +a; npm run db:seed -- --allow-remote)
+```
 
 ## 11. Development commands
 

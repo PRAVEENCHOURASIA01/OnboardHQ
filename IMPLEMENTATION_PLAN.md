@@ -87,7 +87,7 @@ Browser ──► Next.js 16 (App Router, Vercel)
 
 - [x] Repository pushed to GitHub
 - [x] CI workflow (typecheck, lint, unit, integration on local Supabase, build, e2e)
-- [ ] Supabase Cloud project created; `supabase link` + `supabase db push`
+- [x] Supabase Cloud project created (us-east-1); both migrations applied, schema fingerprint-matched to local, security advisor clean
 - [ ] Auth: disable sign-ups, set Site URL + redirect URL to the Vercel domain
 - [ ] Demo account seeded on the cloud project (`npm run db:seed -- --allow-remote`)
 - [ ] Vercel project imported from GitHub; `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` set
