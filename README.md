@@ -4,7 +4,7 @@ A centralised onboarding workspace for a SaaS company bringing new e-commerce
 brands onto its product. One place to see every onboarding, the work that is
 pending, what is blocked, and how the team is performing.
 
-- **Live app:** _added after deployment_
+- **Live app:** https://onboardhq-blue.vercel.app (sign-in only; team accounts are created by an administrator)
 - **Repository:** https://github.com/PRAVEENCHOURASIA01/OnboardHQ
 
 ![Dashboard](docs/screenshots/dashboard.png)
@@ -243,6 +243,13 @@ CI (`.github/workflows/ci.yml`) runs everything against a throwaway Supabase sta
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for Production and Preview. Do **not**
    add the secret key — the app doesn't use it.
 5. Deploy, then verify with the e2e suite against the live URL.
+
+**Current production setup:** Vercel project `onboardhq` (region iad1, auto-deploys
+from `main`) on Supabase Cloud project `vqwddjjrlzxnlcnexmre` (us-east-1). Verified on
+2026-12-17: all 9 Playwright tests passed against the live URL (the workflow test
+creates and then deletes its own `E2E Brand …` client), no console errors or failed
+requests on any page, no secrets in the 30 client JS chunks or the HTML, and anonymous
+API requests are denied on every table, view and RPC.
 
 ## 14. Screenshots
 

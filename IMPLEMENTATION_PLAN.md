@@ -81,17 +81,20 @@ Browser ──► Next.js 16 (App Router, Vercel)
 | 4. Modules: dashboard, clients, client detail, workflow, tasks, blockers, analytics, settings | ✅ Done         |
 | 5. Design polish: loading skeletons, empty/error states, responsive, hydration-safe times     | ✅ Done         |
 | 6. Testing: 47 unit/component, 23 DB integration, 9 Playwright e2e; typecheck, lint, build    | ✅ Done (local) |
-| 7. GitHub, CI, Supabase Cloud, Vercel deployment, production verification                     | ⏳ See below    |
+| 7. GitHub, CI, Supabase Cloud, Vercel deployment, production verification                     | ✅ Done¹        |
+
+¹ Except the Supabase Site URL / redirect URL, a dashboard-only setting listed below.
 
 ## Deployment checklist
 
 - [x] Repository pushed to GitHub
 - [x] CI workflow (typecheck, lint, unit, integration on local Supabase, build, e2e)
 - [x] Supabase Cloud project created (us-east-1); both migrations applied, schema fingerprint-matched to local, security advisor clean
-- [ ] Auth: disable sign-ups, set Site URL + redirect URL to the Vercel domain
-- [ ] Demo account seeded on the cloud project (`npm run db:seed -- --allow-remote`)
-- [ ] Vercel project imported from GitHub; `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` set
-- [ ] Production verification: `E2E_BASE_URL=<url> npm run test:e2e` + manual walkthrough + secret scan of client bundle
+- [x] Auth: sign-ups disabled (verified via `/auth/v1/settings`)
+- [ ] Auth: Site URL + redirect URL set to the Vercel domain (dashboard step; not needed for password sign-in)
+- [x] Demo account and data seeded on the cloud project
+- [x] Vercel project linked to GitHub (auto-deploys `main`); `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` set
+- [x] Production verification at https://onboardhq-blue.vercel.app: 9/9 e2e, console clean, client-bundle secret scan clean, anon API access denied
 
 ## Known limitations
 
