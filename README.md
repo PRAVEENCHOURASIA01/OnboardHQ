@@ -4,10 +4,41 @@ A centralised onboarding workspace for a SaaS company bringing new e-commerce
 brands onto its product. One place to see every onboarding, the work that is
 pending, what is blocked, and how the team is performing.
 
-- **Live app:** https://onboardhq-blue.vercel.app (sign-in only; team accounts are created by an administrator)
-- **Repository:** https://github.com/PRAVEENCHOURASIA01/OnboardHQ
+[![CI](https://github.com/PRAVEENCHOURASIA01/OnboardHQ/actions/workflows/ci.yml/badge.svg)](https://github.com/PRAVEENCHOURASIA01/OnboardHQ/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-4f46e5.svg)](LICENSE)
+
+- **Live demo:** https://onboardhq-blue.vercel.app — click **Sign in as demo user**. The data is
+  fictional, shared with every visitor and reset every night at 03:00 UTC.
+- **Repository:** https://github.com/PRAVEENCHOURASIA01/OnboardHQ (MIT licensed — free to use,
+  change and self-host)
 
 ![Dashboard](docs/screenshots/dashboard.png)
+
+## Use it for your team
+
+OnboardHQ is **self-hosted**: each company runs its own copy, with its own private database.
+One deployment is one team workspace — everyone you add can see and work on all of your
+onboardings. Running it on the free tiers of Supabase and Vercel takes about 15 minutes:
+
+1. **Fork** this repository on GitHub.
+2. **Create a Supabase project** (free tier is fine) and apply the schema:
+   `npx supabase login`, `npx supabase link --project-ref <your-ref>`, `npx supabase db push`.
+3. **Lock down sign-in:** in Supabase, _Authentication → Sign In / Providers_ → turn **off**
+   "Allow new users to sign up".
+4. **Deploy to Vercel:** import your fork (or use the button below) and set
+   `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from
+   _Supabase → Project Settings → API Keys_. Do **not** add the secret key or the `DEMO_LOGIN_*` variables.
+5. **Point Supabase at your site:** _Authentication → URL Configuration_ → Site URL = your Vercel URL.
+6. **Add your team:** _Supabase → Authentication → Users → Add user_ for each teammate
+   (email + password, tick "Auto confirm"). They sign in at your Vercel URL.
+7. Start adding clients. Skip the seed script for a real workspace — it creates demo data.
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FPRAVEENCHOURASIA01%2FOnboardHQ&project-name=onboardhq&env=NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY&envDescription=From%20Supabase%20%E2%86%92%20Project%20Settings%20%E2%86%92%20API%20Keys.%20Apply%20the%20migrations%20first%20%28see%20README%29.)
+
+A day in the tool: managers start on **Overview** (what is overdue or blocked today), open a
+client to tick off checklist stages and move its status, log follow-ups with due dates, report
+and resolve blockers, and leave internal notes. Every change is recorded in the client's
+timeline, and **Analytics** shows completion rate, time to onboard and workload.
 
 ---
 
@@ -153,12 +184,13 @@ Open http://localhost:3000 and sign in with `DEMO_USER_EMAIL` /
 
 ## 7. Environment variables
 
-| Variable                                | Used by                             | Exposed to browser?                         |
-| --------------------------------------- | ----------------------------------- | ------------------------------------------- |
-| `NEXT_PUBLIC_SUPABASE_URL`              | app                                 | yes (public)                                |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`  | app                                 | yes (public, safe with RLS)                 |
-| `SUPABASE_SECRET_KEY`                   | seed script, integration tests only | **never** — not needed by the app or Vercel |
-| `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | seed script, tests                  | no                                          |
+| Variable                                  | Used by                             | Exposed to browser?                              |
+| ----------------------------------------- | ----------------------------------- | ------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`                | app                                 | yes (public)                                     |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`    | app                                 | yes (public, safe with RLS)                      |
+| `SUPABASE_SECRET_KEY`                     | seed script, integration tests only | **never** — not needed by the app or Vercel      |
+| `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD`   | seed script, tests                  | no                                               |
+| `DEMO_LOGIN_EMAIL`, `DEMO_LOGIN_PASSWORD` | app (optional, public demo only)    | shown on the sign-in page — **public** by design |
 
 The app validates its environment at start-up (`src/lib/env.ts`) and fails with
 a clear message if something is missing. Supabase's newer publishable/secret
@@ -244,6 +276,15 @@ CI (`.github/workflows/ci.yml`) runs everything against a throwaway Supabase sta
    add the secret key — the app doesn't use it.
 5. Deploy, then verify with the e2e suite against the live URL.
 
+**Running a public demo** (what https://onboardhq-blue.vercel.app does): seed the project,
+then set `DEMO_LOGIN_EMAIL` / `DEMO_LOGIN_PASSWORD` in Vercel to the seeded demo account. The
+sign-in page then offers one-click demo access and every page shows a "public demo" banner.
+`.github/workflows/demo-reset.yml` re-seeds the database nightly (03:00 UTC, or on demand from
+the Actions tab). It runs only when the repository variable `DEMO_RESET_ENABLED` is `true`, and
+needs the variables `DEMO_SUPABASE_URL`, `DEMO_USER_EMAIL` and the secrets
+`DEMO_SUPABASE_SECRET_KEY`, `DEMO_USER_PASSWORD`. GitHub pauses scheduled workflows after 60
+days without repository activity; re-enable it from the Actions tab if that happens.
+
 **Current production setup:** Vercel project `onboardhq` (region iad1, auto-deploys
 from `main`) on Supabase Cloud project `vqwddjjrlzxnlcnexmre` (us-east-1). Verified on
 2026-12-17: all 9 Playwright tests passed against the live URL (the workflow test
@@ -261,9 +302,20 @@ API requests are denied on every table, view and RPC.
 
 ## 15. Known limitations
 
-- One shared team workspace; no per-client permissions or admin role yet.
+- One shared team workspace per deployment; no per-client permissions or admin role yet.
+- Teammates are added in the Supabase dashboard; there is no in-app invite flow yet.
+- In the public demo, a visitor could change the demo account's password through the Supabase
+  API; the nightly reset restores it.
 - "Today" (for overdue) is the UTC date so the UI and SQL metrics agree.
 - Follow-ups surface on the dashboard; there are no email reminders.
 - Seeded activity history is reconstructed to look realistic; live history is recorded by triggers.
 
 See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for the full list.
+
+## Contributing & license
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[code of conduct](CODE_OF_CONDUCT.md). Report security issues privately as described in
+[SECURITY.md](SECURITY.md).
+
+OnboardHQ is released under the [MIT License](LICENSE).

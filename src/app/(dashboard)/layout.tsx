@@ -4,6 +4,8 @@ import { SidebarNav } from "@/components/shared/sidebar-nav";
 import { MobileNav } from "@/components/shared/mobile-nav";
 import { UserMenu } from "@/components/shared/user-menu";
 import { GlobalSearch } from "@/components/shared/global-search";
+import { DemoBanner } from "@/components/shared/demo-banner";
+import { getDemoLogin } from "@/lib/demo";
 
 export default async function DashboardLayout({ children }: LayoutProps<"/">) {
   // Server-side check on every request; the proxy redirect is only optimistic.
@@ -28,6 +30,8 @@ export default async function DashboardLayout({ children }: LayoutProps<"/">) {
           </div>
         </div>
       </aside>
+
+      {getDemoLogin() && <DemoBanner />}
 
       <header className="bg-background/85 supports-[backdrop-filter]:bg-background/70 sticky top-0 z-20 flex h-14 items-center gap-3 border-b px-4 backdrop-blur sm:px-6">
         <MobileNav />

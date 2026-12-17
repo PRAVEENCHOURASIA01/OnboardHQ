@@ -1,0 +1,42 @@
+name: Reset public demo
+
+# Re-seeds the public demo database every night so changes made by visitors
+# (and a changed demo password) never last more than a day.
+#
+# Opt-in per repository: it only runs when the repository variable
+# DEMO_RESET_ENABLED is "true", so forks never touch a database they don't own.
+# Required settings (Settings → Secrets and variables → Actions):
+#   variables: DEMO_RESET_ENABLED, DEMO_SUPABASE_URL, DEMO_USER_EMAIL
+#   secrets:   DEMO_SUPABASE_SECRET_KEY, DEMO_USER_PASSWORD
+
+on:
+  schedule:
+    - cron: "0 3 * * *" # 03:00 UTC daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: demo-reset
+  cancel-in-progress: false
+
+jobs:
+  reset:
+    if: vars.DEMO_RESET_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Re-seed the demo database
+        run: npm run db:seed -- --allow-remote
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ vars.DEMO_SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.DEMO_SUPABASE_SECRET_KEY }}
+          DEMO_USER_EMAIL: ${{ vars.DEMO_USER_EMAIL }}
+          DEMO_USER_PASSWORD: ${{ secrets.DEMO_USER_PASSWORD }}

@@ -2,6 +2,12 @@
   "name": "onboardhq",
   "version": "0.1.0",
   "private": true,
+  "description": "Open-source client onboarding hub for e-commerce SaaS teams (Next.js + Supabase).",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PRAVEENCHOURASIA01/OnboardHQ.git"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
