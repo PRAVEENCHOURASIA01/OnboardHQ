@@ -1,0 +1,5 @@
+src/types/database.ts
+src/components/ui
+.next
+node_modules
+supabase
